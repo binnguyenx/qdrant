@@ -741,6 +741,7 @@ impl OperationsByMode {
                                 points_op: operation,
                                 condition: Filter::new(), // Always true condition
                                 update_mode: Some(UpdateMode::UpdateOnly),
+                                write_mode: None,
                             },
                         ),
                     )]
@@ -752,6 +753,7 @@ impl OperationsByMode {
                                 points_op: operation.points_op,
                                 condition: operation.condition,
                                 update_mode: Some(UpdateMode::UpdateOnly),
+                                write_mode: operation.write_mode,
                             },
                         ),
                     )]

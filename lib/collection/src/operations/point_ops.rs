@@ -108,6 +108,7 @@ impl SplitByShard for ConditionalInsertOperationInternal {
             points_op,
             condition,
             update_mode,
+            write_mode,
         } = self;
 
         let points_op = points_op.split_by_shard(ring);
@@ -122,6 +123,7 @@ impl SplitByShard for ConditionalInsertOperationInternal {
                                 points_op: upsert_operation,
                                 condition: condition.clone(),
                                 update_mode,
+                                write_mode,
                             },
                         )
                     })
@@ -131,6 +133,7 @@ impl SplitByShard for ConditionalInsertOperationInternal {
                 points_op: upsert_operation,
                 condition,
                 update_mode,
+                write_mode,
             }),
         }
     }

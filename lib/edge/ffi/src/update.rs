@@ -133,6 +133,7 @@ impl UpdateOperation {
                     points_op,
                     condition,
                     update_mode,
+                    write_mode: None,
                 },
             ),
             (None, Some(mode)) => point_ops::PointOperations::UpsertPointsConditional(
@@ -140,6 +141,7 @@ impl UpdateOperation {
                     points_op,
                     condition: SegmentFilter::default(),
                     update_mode: Some(mode),
+                    write_mode: None,
                 },
             ),
             (None, None) => point_ops::PointOperations::UpsertPoints(points_op),

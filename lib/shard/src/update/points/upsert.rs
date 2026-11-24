@@ -10,9 +10,10 @@ use segment::entry::entry_point::SegmentEntry;
 use segment::types::{Filter, Payload, PointIdType, SeqNumberType, VectorNameBuf};
 use smallvec::SmallVec;
 
+use super::merge::merge_with_existing_points;
 use crate::operations::point_ops::{
     ConditionalInsertOperationInternal, PointInsertOperationsInternal, PointStructPersisted,
-    PointStructRawPersisted, UpdateMode,
+    PointStructRawPersisted, UpdateMode, UpsertWriteMode,
 };
 use crate::segment_holder::SegmentHolder;
 use crate::update::helpers::select_excluded_by_filter_ids;
@@ -102,6 +103,21 @@ pub(crate) fn retain_conditional_upsert_points(
     Ok(())
 }
 
+/// Rewrite `points_op` as `write_mode` requires, judged against current segment state.
+///
+/// Shared, like [`retain_conditional_upsert_points`], by the apply path and the
+/// submit-time resolution, so both write the same points.
+pub(crate) fn apply_write_mode(
+    segments: &SegmentHolder,
+    points_op: PointInsertOperationsInternal,
+    write_mode: Option<UpsertWriteMode>,
+) -> OperationResult<PointInsertOperationsInternal> {
+    match write_mode.unwrap_or_default() {
+        UpsertWriteMode::Replace => Ok(points_op),
+        UpsertWriteMode::Merge => merge_with_existing_points(segments, points_op),
+    }
+}
+
 pub fn conditional_upsert(
     segments: &SegmentHolder,
     op_num: SeqNumberType,
@@ -112,9 +128,11 @@ pub fn conditional_upsert(
         mut points_op,
         condition,
         update_mode,
+        write_mode,
     } = operation;
 
     retain_conditional_upsert_points(segments, &mut points_op, condition, update_mode)?;
+    let points_op = apply_write_mode(segments, points_op, write_mode)?;
 
     let points = points_op.into_point_vec();
     let upserted_points = upsert_points(segments, op_num, points.iter(), max_segment_size_bytes)?;

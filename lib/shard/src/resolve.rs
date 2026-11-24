@@ -23,7 +23,8 @@ use crate::operations::vector_ops::{UpdateVectorsOp, VectorOperations};
 use crate::operations::{CollectionUpdateOperations, FieldIndexOperations, VectorNameOperations};
 use crate::segment_holder::SegmentHolder;
 use crate::update::{
-    points_by_filter, retain_conditional_upsert_points, select_excluded_by_filter_ids,
+    apply_write_mode, points_by_filter, retain_conditional_upsert_points,
+    select_excluded_by_filter_ids,
 };
 
 /// Does this operation decide its target point set by reading current segment
@@ -193,8 +194,11 @@ fn resolve_points_or_filter(
     }
 }
 
-/// Applies the same point-retention as `update::conditional_upsert`, but
-/// instead of upserting the surviving subset it returns it as a plain upsert.
+/// Applies the same point-retention and write mode as `update::conditional_upsert`,
+/// but instead of upserting the surviving subset it returns it as a plain upsert.
+///
+/// A merge resolves to the already-merged whole points, so replaying the plain
+/// upsert reproduces the merge without reading segment state again.
 fn resolve_conditional_upsert(
     segments: &SegmentHolder,
     operation: ConditionalInsertOperationInternal,
@@ -203,9 +207,11 @@ fn resolve_conditional_upsert(
         mut points_op,
         condition,
         update_mode,
+        write_mode,
     } = operation;
 
     retain_conditional_upsert_points(segments, &mut points_op, condition, update_mode)?;
+    let points_op = apply_write_mode(segments, points_op, write_mode)?;
 
     Ok(PointOperations::UpsertPoints(points_op))
 }
@@ -329,6 +335,7 @@ mod tests {
                 ]),
                 condition: color_filter("white"),
                 update_mode: Some(UpdateMode::InsertOnly),
+                write_mode: None,
             }),
         );
 

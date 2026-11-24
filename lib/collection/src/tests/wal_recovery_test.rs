@@ -1249,6 +1249,7 @@ async fn test_filter_ops_resolved_to_ids_in_wal() {
             ]),
             condition: filter_single_id(1),
             update_mode: Some(UpdateMode::InsertOnly),
+            write_mode: None,
         }),
     );
     shard

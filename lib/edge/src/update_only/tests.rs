@@ -274,6 +274,7 @@ mod store {
                     points_op: PointsList(points),
                     condition: Filter::default(),
                     update_mode: Some(update_mode),
+                    write_mode: None,
                 },
             )),
         )]

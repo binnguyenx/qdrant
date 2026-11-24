@@ -169,6 +169,7 @@ fn folds_repeated_updates_and_does_not_meter_rejected_or_missing_points() {
                 points_op: PointsList(vec![point(id)]),
                 condition: Default::default(),
                 update_mode: Some(mode),
+                write_mode: None,
             },
         ))
     };

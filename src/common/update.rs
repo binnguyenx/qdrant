@@ -392,6 +392,7 @@ pub async fn do_upsert_points(
                 points_op: operation,
                 condition,
                 update_mode: mode,
+                write_mode: None,
             }),
         ),
         // If update_mode is InsertOnly or UpdateOnly, use conditional upsert with empty filter
@@ -401,6 +402,7 @@ pub async fn do_upsert_points(
                     points_op: operation,
                     condition: Filter::default(), // Empty filter matches all existing points
                     update_mode,
+                    write_mode: None,
                 },
             ))
         }

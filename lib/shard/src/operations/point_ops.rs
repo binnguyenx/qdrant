@@ -39,6 +39,23 @@ pub enum UpdateMode {
     UpdateOnly,
 }
 
+/// Defines how an upsert writes a point that already exists
+///
+/// Independent of [`UpdateMode`]: that one decides *which* points are written,
+/// this one decides *how* an existing point is written. New points are always
+/// inserted as given.
+///
+/// * `Replace` - default mode, the upserted point replaces the stored point entirely
+/// * `Merge` - named vectors in the request replace those vectors and other vectors are kept;
+///   payload keys are merged into the stored payload, like set payload
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize, Hash)]
+#[serde(rename_all = "snake_case")]
+pub enum UpsertWriteMode {
+    #[default]
+    Replace,
+    Merge,
+}
+
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize, JsonSchema, Validate, Hash)]
 #[serde(rename_all = "snake_case")]
 pub struct PointIdsList {
@@ -303,6 +320,12 @@ pub struct ConditionalInsertOperationInternal {
     /// Mode of the upsert operation. If None, defaults to Upsert behavior.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub update_mode: Option<UpdateMode>,
+    /// How existing points are written. If None, defaults to Replace behavior.
+    ///
+    /// Never reaches the WAL: resolution rewrites a merge into a plain upsert
+    /// of already-merged points.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub write_mode: Option<UpsertWriteMode>,
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize, Hash)]

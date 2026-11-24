@@ -8,7 +8,7 @@ use shard::operations::CollectionUpdateOperations;
 use shard::operations::payload_ops::PayloadOps;
 use shard::operations::point_ops::{
     ConditionalInsertOperationInternal, PointInsertOperationsInternal, PointOperations,
-    PointStructPersisted, PointStructRawPersisted, UpdateMode,
+    PointStructPersisted, PointStructRawPersisted, UpdateMode, UpsertWriteMode,
 };
 use shard::operations::vector_ops::{PointVectorsPersisted, VectorOperations};
 
@@ -127,7 +127,14 @@ impl UpdateBatchPlan {
                     points_op,
                     condition,
                     update_mode,
+                    write_mode,
                 } = operation;
+                match write_mode.unwrap_or_default() {
+                    UpsertWriteMode::Replace => {}
+                    UpsertWriteMode::Merge => {
+                        return Err(unsupported("upserts with the merge write mode"));
+                    }
+                }
                 // Existence is the whole gate the accepted modes need, and the
                 // batch locates every point it touches anyway. A real
                 // condition needs payload indexes the writer never fetches —

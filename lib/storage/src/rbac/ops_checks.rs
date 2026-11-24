@@ -759,6 +759,7 @@ mod tests_ops {
                         points_op: inner,
                         condition: filter,
                         update_mode: None,
+                        write_mode: None,
                     }),
                 );
 

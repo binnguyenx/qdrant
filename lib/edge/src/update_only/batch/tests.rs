@@ -38,6 +38,7 @@ fn conditional_upsert(
             points_op: vec![point(id, payload)].into(),
             condition,
             update_mode: Some(mode),
+            write_mode: None,
         },
     ))
 }

@@ -19,7 +19,7 @@ pub use self::payload::{
     clear_payload, clear_payload_by_filter, delete_payload, delete_payload_by_filter,
     overwrite_payload, overwrite_payload_by_filter, set_payload, set_payload_by_filter,
 };
-pub(crate) use self::points::retain_conditional_upsert_points;
+pub(crate) use self::points::{apply_write_mode, retain_conditional_upsert_points};
 pub use self::points::{
     conditional_upsert, delete_points, delete_points_by_filter, sync_points, sync_points_raw,
     upsert_points, upsert_points_raw,

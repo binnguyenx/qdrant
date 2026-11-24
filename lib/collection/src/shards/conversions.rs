@@ -21,7 +21,7 @@ use crate::operations::point_ops::{
     ConditionalInsertOperationInternal, PointInsertOperationsInternal, PointStructRawPersisted,
     PointSyncOperation, PointSyncRawOperation, WriteOrdering,
 };
-use crate::operations::types::CollectionResult;
+use crate::operations::types::{CollectionError, CollectionResult};
 use crate::operations::vector_ops::UpdateVectorsOp;
 use crate::operations::{ClockTag, CreateIndex};
 use crate::shards::shard::ShardId;
@@ -175,13 +175,25 @@ pub fn internal_conditional_upsert_points(
     wait_timeout: Option<u64>,
     ordering: Option<WriteOrdering>,
 ) -> CollectionResult<UpsertPointsInternal> {
-    use crate::operations::point_ops::UpdateMode;
+    use crate::operations::point_ops::{UpdateMode, UpsertWriteMode};
 
     let ConditionalInsertOperationInternal {
         points_op: point_insert_operations,
         condition,
         update_mode,
+        write_mode,
     } = point_condition_upsert_operations;
+
+    // TODO(#3883): carry the write mode in the internal gRPC API. Until then a merge must
+    // not reach a remote replica, which would apply it as a whole-point replacement.
+    match write_mode.unwrap_or_default() {
+        UpsertWriteMode::Replace => {}
+        UpsertWriteMode::Merge => {
+            return Err(CollectionError::bad_request(
+                "merge write mode is not supported for remote shards yet",
+            ));
+        }
+    }
 
     let grpc_update_mode = update_mode.map(|mode| match mode {
         UpdateMode::Upsert => api::grpc::qdrant::UpdateMode::Upsert as i32,

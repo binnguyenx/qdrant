@@ -351,6 +351,7 @@ pub(super) async fn apply_upsert_conditional(
             points_op: PointInsertOperationsInternal::PointsList(persisted),
             condition: match_num_filter(condition_num),
             update_mode: Some(mode),
+            write_mode: None,
         }),
     );
     apply_update(collection, conditional, "conditional upsert").await;
